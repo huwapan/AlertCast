@@ -41,7 +41,7 @@ function formatForDateTimeInput(string $storedValue): string
     return $dateTime->format('Y-m-d\TH:i');
 }
 
-//時間指定予定の入力（タイトル・開始日時・終了日時・優先度）をチェックする
+//時間指定予定の入力（タイトル・開始日時・終了日時・優先度・「ほかの予定と重ねる」の印）をチェックする
 //正しければ保存する値の配列を、正しくなければエラーメッセージの文字列を返す
 function validateTimeBlockInput(array $input): array|string
 {
@@ -49,6 +49,8 @@ function validateTimeBlockInput(array $input): array|string
     $startAt = $input['start_at'] ?? null;
     $endAt = $input['end_at'] ?? null;
     $priority = $input['priority'] ?? null;
+    //チェックボックスは、チェックしないと値が送られてこない。送られてこないとき（null）は印なしとする
+    $allowOverlap = $input['allow_overlap'] ?? null;
 
     if (!is_string($title) || trim($title) === '') {
         return 'タイトルを入力してください。';
@@ -72,10 +74,17 @@ function validateTimeBlockInput(array $input): array|string
         return '優先度は1以上の整数で入力してください。';
     }
 
+    //チェックボックスの値は '1' だけ。それ以外（書きかえられた値など）はエラーにする
+    if ($allowOverlap !== null && $allowOverlap !== '1') {
+        return '「ほかの予定と重ねる」の値が正しくありません。';
+    }
+
     return [
         'title' => trim($title),
         'start_at' => $normalizedStartAt,
         'end_at' => $normalizedEndAt,
         'priority' => (int) $priority,
+        //1 なら印あり（旅行や合宿のように、その間にほかの予定も入る予定）、0 なら印なし
+        'allow_overlap' => $allowOverlap === '1' ? 1 : 0,
     ];
 }

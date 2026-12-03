@@ -30,6 +30,11 @@
                     <label for="priority">優先度（1以上）</label>
                     <input id="priority" name="priority" type="number" min="1" step="1" value="1" required>
                 </p>
+                <!--「ほかの予定と重ねる」の印（チェックすると、予定の作り直しで動かさず、ほかの予定も押し出さない）-->
+                <p>
+                    <input id="allow_overlap" name="allow_overlap" type="checkbox" value="1">
+                    <label for="allow_overlap">ほかの予定と重ねる（例：旅行や合宿のように、その間にほかの予定も入る予定）</label>
+                </p>
                 <button type="submit">予定を登録</button>
             </form>
         </section>
@@ -37,6 +42,8 @@
         <p><a href="update-schedule-form.php">予定の変更フォーム</a></p>
         <!--予定の破棄フォーム（削除フォームのページに移動する）-->
         <p><a href="delete-schedule-form.php">予定の破棄フォーム</a></p>
+        <!--予定の作り直し（重なっている予定を、優先度を見て動かす案を作るページに移動する）-->
+        <p><a href="rebuild-schedule-form.php">予定の作り直し</a></p>
         <!--予定の復元フォーム-->
         <p>予定の復元フォーム</p>
         <script>

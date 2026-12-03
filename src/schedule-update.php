@@ -36,9 +36,11 @@ $now = (new DateTimeImmutable('now', new DateTimeZone('Asia/Tokyo')))->format('Y
 try {
     $connection = getDatabaseConnection();
     //削除されていない時間指定予定だけを変更する（完了の記録 completed_at はそのまま残す）
+    //「ほかの予定と重ねる」の印も、フォームのチェックボックスのとおりに付け外しする
     $statement = $connection->prepare(
         "UPDATE schedules
-         SET title = :title, start_at = :start_at, end_at = :end_at, priority = :priority, updated_at = :updated_at
+         SET title = :title, start_at = :start_at, end_at = :end_at, priority = :priority,
+             allow_overlap = :allow_overlap, updated_at = :updated_at
          WHERE id = :id AND schedule_type = 'time_block' AND deleted_at IS NULL"
     );
     $statement->execute([
@@ -46,6 +48,7 @@ try {
         'start_at' => $schedule['start_at'],
         'end_at' => $schedule['end_at'],
         'priority' => $schedule['priority'],
+        'allow_overlap' => $schedule['allow_overlap'],
         'updated_at' => $now,
         'id' => (int) $id,
     ]);

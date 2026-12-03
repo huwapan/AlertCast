@@ -80,6 +80,11 @@ if ($original === false) {
                     <label for="priority">優先度（1以上）</label>
                     <input id="priority" name="priority" type="number" min="1" step="1" value="<?= (int) $original['priority'] ?>" required>
                 </p>
+                <!--「ほかの予定と重ねる」の印（元の予定に印があれば、最初からチェックしておく）-->
+                <p>
+                    <input id="allow_overlap" name="allow_overlap" type="checkbox" value="1"<?= (int) $original['allow_overlap'] === 1 ? ' checked' : '' ?>>
+                    <label for="allow_overlap">ほかの予定と重ねる（例：旅行や合宿のように、その間にほかの予定も入る予定）</label>
+                </p>
                 <button type="submit">再登録する</button>
             </form>
         </section>
