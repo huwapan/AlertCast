@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'src' . DIRECTORY_SEPARATOR . 'Data.php';
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'src' . DIRECTORY_SEPARATOR . 'view.php';
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'src' . DIRECTORY_SEPARATOR . 'schedule-input.php';
+require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'src' . DIRECTORY_SEPARATOR . 'schedule-repository.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
@@ -24,19 +25,8 @@ $now = (new DateTimeImmutable('now', new DateTimeZone('Asia/Tokyo')))->format('Y
 
 try {
     $connection = getDatabaseConnection();
-    $statement = $connection->prepare(
-        'INSERT INTO schedules (title, schedule_type, start_at, end_at, priority, created_at, updated_at)
-         VALUES (:title, :schedule_type, :start_at, :end_at, :priority, :created_at, :updated_at)'
-    );
-    $statement->execute([
-        'title' => $schedule['title'],
-        'schedule_type' => 'time_block',
-        'start_at' => $schedule['start_at'],
-        'end_at' => $schedule['end_at'],
-        'priority' => $schedule['priority'],
-        'created_at' => $now,
-        'updated_at' => $now,
-    ]);
+    //予定を保存する（保存の SQL は schedule-repository.php にまとめてある）
+    insertTimeBlockSchedule($connection, $schedule, $now);
 } catch (PDOException $exception) {
     error_log($exception->getMessage());
     renderMessagePage('登録に失敗しました', 'データベースへの保存中にエラーが発生しました。', 500);

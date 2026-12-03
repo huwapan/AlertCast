@@ -26,6 +26,10 @@ try {
 
 //削除処理から戻ってきたときにメッセージを表示する
 $isDeleted = ($_GET['deleted'] ?? null) === '1';
+
+//URL に id があれば（例：ホームの「削除する」リンク）、その予定を最初から選んだ状態にする
+//正しくない値なら false になり、どの予定も選ばれない
+$selectedId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 ?>
 <!DOCTYPE html>
 <html lang="ja">
@@ -62,7 +66,7 @@ $isDeleted = ($_GET['deleted'] ?? null) === '1';
                             <?php $radioId = 'schedule-' . (int) $schedule['id']; ?>
                             <tr>
                                 <td>
-                                    <input type="radio" id="<?= $radioId ?>" name="id" value="<?= (int) $schedule['id'] ?>" required>
+                                    <input type="radio" id="<?= $radioId ?>" name="id" value="<?= (int) $schedule['id'] ?>" required<?= (int) $schedule['id'] === $selectedId ? ' checked' : '' ?>>
                                 </td>
                                 <td><label for="<?= $radioId ?>"><?= escapeHtml($schedule['title']) ?></label></td>
                                 <td><?= escapeHtml($schedule['start_at']) ?></td>

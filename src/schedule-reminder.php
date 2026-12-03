@@ -23,7 +23,7 @@ function fetchTodaySchedules(PDO $connection, DateTimeImmutable $now): array
 
     //「明日の0時より前に始まり、今日の0時より後に終わる」予定が、今日にかかる予定
     $statement = $connection->prepare(
-        "SELECT id, title, start_at, end_at, priority, completed_at
+        "SELECT id, title, start_at, end_at, priority, completed_at, rescheduled_at
          FROM schedules
          WHERE schedule_type = 'time_block'
            AND start_at < :tomorrow_start
@@ -39,7 +39,7 @@ function fetchTodaySchedules(PDO $connection, DateTimeImmutable $now): array
 }
 
 //完了通知に出す予定を取得する
-//終了日時を過ぎてから1日以内で、まだ完了も削除もしていない時間指定予定を、終わった順に並べる
+//終了日時を過ぎてから1日以内で、まだ完了・削除・再登録をしていない時間指定予定を、終わった順に並べる
 function fetchRecentlyEndedSchedules(PDO $connection, DateTimeImmutable $now): array
 {
     $statement = $connection->prepare(
@@ -50,6 +50,7 @@ function fetchRecentlyEndedSchedules(PDO $connection, DateTimeImmutable $now): a
            AND end_at > :overdue_threshold
            AND completed_at IS NULL
            AND deleted_at IS NULL
+           AND rescheduled_at IS NULL
          ORDER BY end_at ASC"
     );
     $statement->execute([
@@ -60,7 +61,7 @@ function fetchRecentlyEndedSchedules(PDO $connection, DateTimeImmutable $now): a
 }
 
 //期限を超過した予定を取得する
-//終了日時から1日以上3日未満で、まだ完了も削除もしていない時間指定予定を、終わった順に並べる
+//終了日時から1日以上3日未満で、まだ完了・削除・再登録をしていない時間指定予定を、終わった順に並べる
 //（3日以上たった予定は「長く放置されている予定」に出すので、ここには出さない）
 function fetchOverdueSchedules(PDO $connection, DateTimeImmutable $now): array
 {
@@ -72,6 +73,7 @@ function fetchOverdueSchedules(PDO $connection, DateTimeImmutable $now): array
            AND end_at > :neglected_threshold
            AND completed_at IS NULL
            AND deleted_at IS NULL
+           AND rescheduled_at IS NULL
          ORDER BY end_at ASC"
     );
     $statement->execute([
@@ -82,7 +84,7 @@ function fetchOverdueSchedules(PDO $connection, DateTimeImmutable $now): array
 }
 
 //長く放置されている予定を取得する
-//終了日時から3日以上たっても、まだ完了も削除もしていない時間指定予定を、終わった順に並べる
+//終了日時から3日以上たっても、まだ完了・削除・再登録をしていない時間指定予定を、終わった順に並べる
 function fetchNeglectedSchedules(PDO $connection, DateTimeImmutable $now): array
 {
     $statement = $connection->prepare(
@@ -92,12 +94,35 @@ function fetchNeglectedSchedules(PDO $connection, DateTimeImmutable $now): array
            AND end_at <= :neglected_threshold
            AND completed_at IS NULL
            AND deleted_at IS NULL
+           AND rescheduled_at IS NULL
          ORDER BY end_at ASC"
     );
     $statement->execute([
         'neglected_threshold' => getNeglectedThreshold($now)->format(STORED_DATE_TIME_FORMAT),
     ]);
     return $statement->fetchAll();
+}
+
+//再登録できる予定（期限を超過した予定）を ID で1件取得する。見つからなければ false を返す
+//終了日時から1日以上たっていて、まだ完了・削除・再登録をしていない時間指定予定が対象
+//（ホームの「期限を超過した予定」と「長く放置されている予定」の両方にあたる）
+function fetchOverdueScheduleById(PDO $connection, int $id, DateTimeImmutable $now): array|false
+{
+    $statement = $connection->prepare(
+        "SELECT id, title, start_at, end_at, priority
+         FROM schedules
+         WHERE id = :id
+           AND schedule_type = 'time_block'
+           AND end_at <= :overdue_threshold
+           AND completed_at IS NULL
+           AND deleted_at IS NULL
+           AND rescheduled_at IS NULL"
+    );
+    $statement->execute([
+        'id' => $id,
+        'overdue_threshold' => getOverdueThreshold($now)->format(STORED_DATE_TIME_FORMAT),
+    ]);
+    return $statement->fetch();
 }
 
 //期限超過の境目の日時（今から1日前）を求める
