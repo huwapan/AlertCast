@@ -28,9 +28,25 @@ final class ScheduleInputTest extends TestCase
                 'start_at' => '2026-12-20 10:00:00',      //保存用の形にする
                 'end_at' => '2026-12-20 11:30:00',
                 'priority' => 3,                          //文字ではなく整数にする
+                'allow_overlap' => 0,                     //チェックボックスが送られてこなければ印なし
             ],
             $result
         );
+    }
+
+    //「ほかの予定と重ねる」にチェックが入っていれば（値が '1'）、印あり（1）になる
+    public function testAllowOverlapCheckedBecomesOne(): void
+    {
+        $result = validateTimeBlockInput([
+            'title' => '旅行',
+            'start_at' => '2026-12-26T09:00',
+            'end_at' => '2026-12-28T18:00',
+            'priority' => '2',
+            'allow_overlap' => '1',
+        ]);
+
+        $this->assertIsArray($result);
+        $this->assertSame(1, $result['allow_overlap']);
     }
 
     //優先度には上限がない（大きな数でも通る）
@@ -106,6 +122,19 @@ final class ScheduleInputTest extends TestCase
             '優先度が文字' => [
                 array_merge($valid, ['priority' => 'abc']),
                 '優先度は1以上の整数で入力してください。',
+            ],
+            //チェックボックスの値は '1' だけ。ブラウザーの開発者ツールなどで書きかえられた値はエラーにする
+            '重ねる印が0' => [
+                array_merge($valid, ['allow_overlap' => '0']),
+                '「ほかの予定と重ねる」の値が正しくありません。',
+            ],
+            '重ねる印が文字' => [
+                array_merge($valid, ['allow_overlap' => 'yes']),
+                '「ほかの予定と重ねる」の値が正しくありません。',
+            ],
+            '重ねる印が配列' => [
+                array_merge($valid, ['allow_overlap' => ['1']]),
+                '「ほかの予定と重ねる」の値が正しくありません。',
             ],
         ];
     }

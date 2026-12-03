@@ -41,7 +41,7 @@ if ($requestedId === null) {
     try {
         $connection = getDatabaseConnection();
         $statement = $connection->prepare(
-            "SELECT id, title, start_at, end_at, priority
+            "SELECT id, title, start_at, end_at, priority, allow_overlap
              FROM schedules
              WHERE id = :id
                AND schedule_type = 'time_block'
@@ -140,6 +140,11 @@ $isUpdated = ($_GET['updated'] ?? null) === '1';
                     <p>
                         <label for="priority">優先度（1以上）</label>
                         <input id="priority" name="priority" type="number" min="1" step="1" value="<?= (int) $schedule['priority'] ?>" required>
+                    </p>
+                    <!--「ほかの予定と重ねる」の印（今の印があれば、最初からチェックしておく。外せば印もなくなる）-->
+                    <p>
+                        <input id="allow_overlap" name="allow_overlap" type="checkbox" value="1"<?= (int) $schedule['allow_overlap'] === 1 ? ' checked' : '' ?>>
+                        <label for="allow_overlap">ほかの予定と重ねる（例：旅行や合宿のように、その間にほかの予定も入る予定）</label>
                     </p>
                     <button type="submit">変更を保存</button>
                 </form>

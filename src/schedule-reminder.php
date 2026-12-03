@@ -106,10 +106,11 @@ function fetchNeglectedSchedules(PDO $connection, DateTimeImmutable $now): array
 //再登録できる予定（期限を超過した予定）を ID で1件取得する。見つからなければ false を返す
 //終了日時から1日以上たっていて、まだ完了・削除・再登録をしていない時間指定予定が対象
 //（ホームの「期限を超過した予定」と「長く放置されている予定」の両方にあたる）
+//allow_overlap は、再登録フォームに元の予定の「ほかの予定と重ねる」の印を入れておくために取り出す
 function fetchOverdueScheduleById(PDO $connection, int $id, DateTimeImmutable $now): array|false
 {
     $statement = $connection->prepare(
-        "SELECT id, title, start_at, end_at, priority
+        "SELECT id, title, start_at, end_at, priority, allow_overlap
          FROM schedules
          WHERE id = :id
            AND schedule_type = 'time_block'

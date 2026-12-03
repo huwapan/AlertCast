@@ -12,7 +12,7 @@ try {
     //LEFT JOIN なので、再登録元がない普通の予定は origin_start_at などが NULL になる
     $statement = $connection->query(
         "SELECT schedule.title, schedule.start_at, schedule.end_at, schedule.priority,
-                schedule.completed_at, schedule.rescheduled_at,
+                schedule.completed_at, schedule.rescheduled_at, schedule.allow_overlap,
                 origin.start_at AS origin_start_at, origin.end_at AS origin_end_at
          FROM schedules AS schedule
          LEFT JOIN schedules AS origin ON origin.id = schedule.rescheduled_from_id
@@ -50,6 +50,7 @@ try {
                         <th scope="col">開始日時</th>
                         <th scope="col">終了日時</th>
                         <th scope="col">状態</th>
+                        <th scope="col">重ねる</th>
                         <th scope="col">再登録元</th>
                     </tr>
                 </thead>
@@ -62,6 +63,8 @@ try {
                             <td><?= escapeHtml($schedule['end_at']) ?></td>
                             <!--完了・再登録済み・未完了のどれか（view.php の describeScheduleState()）-->
                             <td><?= describeScheduleState($schedule) ?></td>
+                            <!--「ほかの予定と重ねる」の印があれば ○ を出す-->
+                            <td><?= (int) $schedule['allow_overlap'] === 1 ? '○' : '' ?></td>
                             <!--期限を超過した予定から再登録した予定には、元の予定の日時を出す-->
                             <td>
                                 <?php if ($schedule['origin_start_at'] !== null): ?>
