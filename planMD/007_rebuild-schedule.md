@@ -3,7 +3,7 @@
 - ストーリー：[docs/storymap.md](../docs/storymap.md) の「変更 > 予定を変更する > 既に入力されている予定を変更する > 優先度をつけて予定（スケジュール）を作り直す」
 - ロードマップ：[app-development-roadmap.md](app-development-roadmap.md) の2段目「2b」
 - ブランチ：`feature/rebuild-schedule`
-- 状態：完了（ブラウザでの確認済み）
+- 状態：完了（PR #10 で main にマージ済み）
 - 経過
   - 2026-12-03：計画の途中で、理想像を先に書くために一時停止した。
   - 同じ日に、理想像（[docs/app-vision.md](../docs/app-vision.md)、PR #9）を書いてから再開した。
