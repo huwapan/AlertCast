@@ -6,7 +6,7 @@
 ## ディレクトリ構成
 ```text
 public/                  ブラウザーに公開するページとアセット
-  index.php              ホーム（今日の予定、完了通知、期限を超過した予定）
+  index.php              ホーム（今日の予定、完了通知、期限を超過した予定、長く放置されている予定）
   schedule-edit.html
   register-schedule.php  予定登録のHTTPエンドポイント
   complete-schedule.php  予定完了のHTTPエンドポイント
@@ -14,18 +14,22 @@ public/                  ブラウザーに公開するページとアセット
   delete-schedule.php    予定削除のHTTPエンドポイント
   update-schedule-form.php  変更する予定を選ぶ一覧と変更フォーム（schedule-edit.html から移動）
   update-schedule.php    予定変更のHTTPエンドポイント
+  reschedule-schedule-form.php  期限を超過した予定の再登録フォーム（ホームから移動）
+  reschedule-schedule.php  予定再登録のHTTPエンドポイント
   show-table.php         優先度順の予定一覧（見るためのページ）
   assets/
     css/
 src/                     PHPのアプリケーション処理
   Data.php               SQLite接続とマイグレーションの適用
-  view.php               HTMLエスケープとメッセージ画面の共通関数
-  schedule-input.php     時間指定予定の入力検証（登録と変更で共通）
-  schedule-create.php    時間指定予定の保存
+  view.php               HTMLエスケープ、予定の状態の表示、メッセージ画面の共通関数
+  schedule-input.php     時間指定予定の入力検証（登録・変更・再登録で共通）
+  schedule-repository.php  時間指定予定をDBに保存する共通関数（登録と再登録で共通）
+  schedule-create.php    時間指定予定の登録
   schedule-delete.php    予定の論理削除
   schedule-update.php    時間指定予定の変更
   schedule-complete.php  予定の完了の記録
-  schedule-reminder.php  ホームに出す予定（今日の予定・完了通知・期限超過）の取得
+  schedule-reschedule.php  期限を超過した予定の再登録
+  schedule-reminder.php  ホームに出す予定（今日の予定・完了通知・期限超過・長く放置）と、再登録できる予定の取得
 database/migrations/     データベースの変更SQL（番号順に自動で適用）
 docs/                    要件・設計メモ
 planMD/                  機能ごとの実装計画書と、アプリ全体の開発ロードマップ
@@ -33,7 +37,7 @@ planMD/                  機能ごとの実装計画書と、アプリ全体の�
 
 ## 現在の状態
 
-時間指定予定を `schedule-edit.html` から登録し、SQLiteに保存できます。登録済みの時間指定予定は、優先度順で `show-table.php` に表示され、完了したかどうかも分かります（見るためのページで、操作はできません）。ホーム（`index.php`）には、今日にかかる予定が開始日時の早い順に表示されます。終了日時を過ぎてから1日以内で、まだ完了していない予定は「終わった予定があります。完了しましたか？」と通知されます。終了日時から1日たっても完了していない予定は「期限を超過した予定があります。忘れていませんか？」と表示され、3日たっても完了していない予定は「長く放置されている予定があります」に移ります（終了から何日たったかと、変更フォーム・削除フォームへのリンクも出ます）。どれも「完了」ボタンを押すと `completed_at` に完了日時を記録します。予定を削除するときは、`schedule-edit.html` の「予定の破棄フォーム」から削除フォーム（`delete-schedule-form.php`）に移動し、予定を選んで削除します。削除は論理削除で、行は残したまま `deleted_at` に削除日時を記録し、一覧と削除フォームには表示しません。予定を変更するときは、`schedule-edit.html` の「予定の変更フォーム」から変更ページ（`update-schedule-form.php`）に移動し、予定を選んでタイトル・日時・優先度を直します。完了済みの予定も変更でき、完了の記録はそのまま残ります。予定の復元や、終日予定・期限予定の登録は未実装です。
+時間指定予定を `schedule-edit.html` から登録し、SQLiteに保存できます。登録済みの時間指定予定は、優先度順で `show-table.php` に表示され、完了したかどうかも分かります（見るためのページで、操作はできません）。ホーム（`index.php`）には、今日にかかる予定が開始日時の早い順に表示されます。終了日時を過ぎてから1日以内で、まだ完了していない予定は「終わった予定があります。完了しましたか？」と通知されます。終了日時から1日たっても完了していない予定は「期限を超過した予定があります。忘れていませんか？」と表示され、3日たっても完了していない予定は「長く放置されている予定があります」に移ります（終了から何日たったかも出ます）。どれも「完了」ボタンを押すと `completed_at` に完了日時を記録します。期限を超過した予定と長く放置されている予定には、「再登録する」「削除する」のリンクも出ます。再登録では、再登録フォーム（`reschedule-schedule-form.php`）で新しい日時を決めて新しい予定として登録し直し、元の予定には `rescheduled_at` に再登録した日時を入れて「再登録済み」として残します。予定一覧では、元の予定の状態が「再登録済み」になり、新しい予定には再登録元の日時が出ます。予定を削除するときは、`schedule-edit.html` の「予定の破棄フォーム」から削除フォーム（`delete-schedule-form.php`）に移動し、予定を選んで削除します。削除は論理削除で、行は残したまま `deleted_at` に削除日時を記録し、一覧と削除フォームには表示しません。予定を変更するときは、`schedule-edit.html` の「予定の変更フォーム」から変更ページ（`update-schedule-form.php`）に移動し、予定を選んでタイトル・日時・優先度を直します。完了済みの予定も変更でき、完了の記録はそのまま残ります。予定の復元や、終日予定・期限予定の登録は未実装です。
 
 `src/Data.php` の `getDatabaseConnection()` をPHPから呼ぶと、`database/alertcast.sqlite` が作成され、`database/migrations/` のSQLファイルのうち未適用のものがファイル名の番号順に適用されます。適用済みのものは `schema_migrations` テーブルに記録されます。日時はすべて日本時間で、作成日時（`created_at`）・更新日時（`updated_at`）もプログラムから入れます。PHPの `pdo_sqlite` 拡張が必要です。ページはPHPで動くので、ファイルを直接開かずに、下の「ローカルでの起動」の方法で開いてください。
 
@@ -59,7 +63,7 @@ PHPをインストールし、コマンドプロンプトまたはPowerShellか�
 
 ## 今後の追加先
 
-- データベースの変更SQLは `database/migrations/`（`004_...sql` のように次の番号を付ける）
-- 機能ごとの実装計画書は `planMD/`（`006_...md` のように次の番号を付ける。`000a`〜`000c` は、Copilot で作っていたころの作業を Git の履歴と会話記録からあとで書き起こしたもの）。アプリ全体をどの順番で作るかは [planMD/app-development-roadmap.md](planMD/app-development-roadmap.md) にまとめている
+- データベースの変更SQLは `database/migrations/`（`005_...sql` のように次の番号を付ける）
+- 機能ごとの実装計画書は `planMD/`（`007_...md` のように次の番号を付ける。`000a`〜`000c` は、Copilot で作っていたころの作業を Git の履歴と会話記録からあとで書き起こしたもの）。アプリ全体をどの順番で作るかは [planMD/app-development-roadmap.md](planMD/app-development-roadmap.md) にまとめている
 - テストは `tests/`
 - 画面の動作を担うJavaScriptは `public/assets/js/`
