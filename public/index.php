@@ -34,6 +34,8 @@ $neglectedDays = (new DateInterval(NEGLECTED_PERIOD))->d;
 
 //完了処理から戻ってきたときにメッセージを表示する
 $isCompleted = ($_GET['completed'] ?? null) === '1';
+//再登録の処理から戻ってきたときにメッセージを表示する
+$isRescheduled = ($_GET['rescheduled'] ?? null) === '1';
 ?>
 <!--
 - 想起させる機能
@@ -64,6 +66,9 @@ $isCompleted = ($_GET['completed'] ?? null) === '1';
         <h1>お知らせ放送</h1>
         <?php if ($isCompleted): ?>
             <p role="status">予定を完了にしました。</p>
+        <?php endif; ?>
+        <?php if ($isRescheduled): ?>
+            <p role="status">予定を再登録しました。</p>
         <?php endif; ?>
         <?php if ($hasLoadError): ?>
             <p role="alert">予定を読み込めませんでした。時間をおいて再度お試しください。</p>
@@ -121,6 +126,7 @@ $isCompleted = ($_GET['completed'] ?? null) === '1';
             <?php if ($overdueSchedules !== []): ?>
                 <section aria-labelledby="overdue-schedules-heading">
                     <h2 id="overdue-schedules-heading">期限を超過した予定があります。忘れていませんか？</h2>
+                    <p>終わっていれば「完了」を押してください。日時を決め直す予定は再登録し、いらなくなった予定は削除してください。</p>
                     <ul>
                         <?php foreach ($overdueSchedules as $schedule): ?>
                             <li>
@@ -130,6 +136,9 @@ $isCompleted = ($_GET['completed'] ?? null) === '1';
                                     <input type="hidden" name="id" value="<?= (int) $schedule['id'] ?>">
                                     <button type="submit">完了</button>
                                 </form>
+                                <!--再登録・削除は、それぞれのページでこの予定を選んだ状態で開く（ホームで操作するのは完了だけ）-->
+                                <a href="reschedule-schedule-form.php?id=<?= (int) $schedule['id'] ?>">再登録する</a>
+                                <a href="delete-schedule-form.php?id=<?= (int) $schedule['id'] ?>">削除する</a>
                             </li>
                         <?php endforeach; ?>
                     </ul>
@@ -139,7 +148,7 @@ $isCompleted = ($_GET['completed'] ?? null) === '1';
             <?php if ($neglectedSchedules !== []): ?>
                 <section aria-labelledby="neglected-schedules-heading">
                     <h2 id="neglected-schedules-heading">長く放置されている予定があります</h2>
-                    <p>終わってから<?= $neglectedDays ?>日以上たっても、完了になっていません。終わっていれば「完了」を押してください。日時が変わった予定は変更してください。</p>
+                    <p>終わってから<?= $neglectedDays ?>日以上たっても、完了になっていません。終わっていれば「完了」を押してください。日時を決め直す予定は再登録し、いらなくなった予定は削除してください。</p>
                     <ul>
                         <?php foreach ($neglectedSchedules as $schedule): ?>
                             <li>
@@ -150,12 +159,12 @@ $isCompleted = ($_GET['completed'] ?? null) === '1';
                                     <input type="hidden" name="id" value="<?= (int) $schedule['id'] ?>">
                                     <button type="submit">完了</button>
                                 </form>
-                                <!--変更フォームを、この予定を選んだ状態で開く-->
-                                <a href="update-schedule-form.php?id=<?= (int) $schedule['id'] ?>">この予定を変更する</a>
+                                <!--再登録・削除は、それぞれのページでこの予定を選んだ状態で開く（ホームで操作するのは完了だけ）-->
+                                <a href="reschedule-schedule-form.php?id=<?= (int) $schedule['id'] ?>">再登録する</a>
+                                <a href="delete-schedule-form.php?id=<?= (int) $schedule['id'] ?>">削除する</a>
                             </li>
                         <?php endforeach; ?>
                     </ul>
-                    <p>いらなくなった予定は、<a href="delete-schedule-form.php">削除フォーム</a>から削除できます。</p>
                 </section>
             <?php endif; ?>
         <?php endif; ?>

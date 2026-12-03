@@ -8,12 +8,17 @@ header('Content-Type: text/html; charset=UTF-8');
 
 try {
     $connection = getDatabaseConnection();
+    //再登録した予定は、再登録元の予定（origin）の日時も一緒に取り出す
+    //LEFT JOIN なので、再登録元がない普通の予定は origin_start_at などが NULL になる
     $statement = $connection->query(
-        "SELECT title, start_at, end_at, priority, completed_at, rescheduled_at
-         FROM schedules
-         WHERE schedule_type = 'time_block'
-           AND deleted_at IS NULL
-         ORDER BY priority DESC, start_at ASC"
+        "SELECT schedule.title, schedule.start_at, schedule.end_at, schedule.priority,
+                schedule.completed_at, schedule.rescheduled_at,
+                origin.start_at AS origin_start_at, origin.end_at AS origin_end_at
+         FROM schedules AS schedule
+         LEFT JOIN schedules AS origin ON origin.id = schedule.rescheduled_from_id
+         WHERE schedule.schedule_type = 'time_block'
+           AND schedule.deleted_at IS NULL
+         ORDER BY schedule.priority DESC, schedule.start_at ASC"
     );
     $schedules = $statement->fetchAll();
 } catch (PDOException $exception) {
@@ -45,6 +50,7 @@ try {
                         <th scope="col">開始日時</th>
                         <th scope="col">終了日時</th>
                         <th scope="col">状態</th>
+                        <th scope="col">再登録元</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -56,6 +62,12 @@ try {
                             <td><?= escapeHtml($schedule['end_at']) ?></td>
                             <!--完了・再登録済み・未完了のどれか（view.php の describeScheduleState()）-->
                             <td><?= describeScheduleState($schedule) ?></td>
+                            <!--期限を超過した予定から再登録した予定には、元の予定の日時を出す-->
+                            <td>
+                                <?php if ($schedule['origin_start_at'] !== null): ?>
+                                    <?= escapeHtml($schedule['origin_start_at']) ?> 〜 <?= escapeHtml($schedule['origin_end_at']) ?> の予定
+                                <?php endif; ?>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
