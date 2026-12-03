@@ -2,6 +2,7 @@
 
 個人向けのスケジュール管理アプリです。
 機能要件は [docs/ProjectMemo.md](docs/ProjectMemo.md) を参照してください。
+完成したときにどう操作して使うか（理想像）は [docs/app-vision.md](docs/app-vision.md) にまとめています。
 
 ## ディレクトリ構成
 ```text
@@ -64,6 +65,6 @@ PHPをインストールし、コマンドプロンプトまたはPowerShellか�
 ## 今後の追加先
 
 - データベースの変更SQLは `database/migrations/`（`005_...sql` のように次の番号を付ける）
-- 機能ごとの実装計画書は `planMD/`（`007_...md` のように次の番号を付ける。`000a`〜`000c` は、Copilot で作っていたころの作業を Git の履歴と会話記録からあとで書き起こしたもの）。アプリ全体をどの順番で作るかは [planMD/app-development-roadmap.md](planMD/app-development-roadmap.md) にまとめている
+- 機能ごとの実装計画書は `planMD/`（`008_...md` のように次の番号を付ける。`007` は作り直しの計画で使っている。`000a`〜`000c` は、Copilot で作っていたころの作業を Git の履歴と会話記録からあとで書き起こしたもの）。アプリ全体をどの順番で作るかは [planMD/app-development-roadmap.md](planMD/app-development-roadmap.md) にまとめている
 - テストは `tests/`
 - 画面の動作を担うJavaScriptは `public/assets/js/`
