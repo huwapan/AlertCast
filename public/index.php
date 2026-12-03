@@ -91,8 +91,8 @@ $isCompleted = ($_GET['completed'] ?? null) === '1';
                                     <td><?= escapeHtml($schedule['end_at']) ?></td>
                                     <td><?= escapeHtml($schedule['title']) ?></td>
                                     <td><?= (int) $schedule['priority'] ?></td>
-                                    <!--completed_at に日時が入っていれば完了-->
-                                    <td><?= $schedule['completed_at'] === null ? '未完了' : '完了' ?></td>
+                                    <!--完了・再登録済み・未完了のどれか（view.php の describeScheduleState()）-->
+                                    <td><?= describeScheduleState($schedule) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

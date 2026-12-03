@@ -19,7 +19,7 @@ if ($requestedId === null) {
     try {
         $connection = getDatabaseConnection();
         $statement = $connection->query(
-            "SELECT id, title, start_at, end_at, priority, completed_at
+            "SELECT id, title, start_at, end_at, priority, completed_at, rescheduled_at
              FROM schedules
              WHERE schedule_type = 'time_block'
                AND deleted_at IS NULL
@@ -108,8 +108,8 @@ $isUpdated = ($_GET['updated'] ?? null) === '1';
                                     <td><?= escapeHtml($listedSchedule['start_at']) ?></td>
                                     <td><?= escapeHtml($listedSchedule['end_at']) ?></td>
                                     <td><?= (int) $listedSchedule['priority'] ?></td>
-                                    <!--completed_at に日時が入っていれば完了-->
-                                    <td><?= $listedSchedule['completed_at'] === null ? '未完了' : '完了' ?></td>
+                                    <!--完了・再登録済み・未完了のどれか（view.php の describeScheduleState()）-->
+                                    <td><?= describeScheduleState($listedSchedule) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

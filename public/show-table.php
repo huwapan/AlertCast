@@ -9,7 +9,7 @@ header('Content-Type: text/html; charset=UTF-8');
 try {
     $connection = getDatabaseConnection();
     $statement = $connection->query(
-        "SELECT title, start_at, end_at, priority, completed_at
+        "SELECT title, start_at, end_at, priority, completed_at, rescheduled_at
          FROM schedules
          WHERE schedule_type = 'time_block'
            AND deleted_at IS NULL
@@ -54,8 +54,8 @@ try {
                             <td><?= escapeHtml($schedule['title']) ?></td>
                             <td><?= escapeHtml($schedule['start_at']) ?></td>
                             <td><?= escapeHtml($schedule['end_at']) ?></td>
-                            <!--completed_at に日時が入っていれば完了-->
-                            <td><?= $schedule['completed_at'] === null ? '未完了' : '完了' ?></td>
+                            <!--完了・再登録済み・未完了のどれか（view.php の describeScheduleState()）-->
+                            <td><?= describeScheduleState($schedule) ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
