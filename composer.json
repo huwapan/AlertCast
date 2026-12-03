@@ -1,0 +1,12 @@
+{
+    "description": "AlertCast（お知らせ放送）：個人向けのスケジュール管理アプリ",
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "scripts-descriptions": {
+        "test": "PHPUnit のテストをすべて動かす"
+    }
+}

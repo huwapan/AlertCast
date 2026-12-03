@@ -34,6 +34,10 @@ src/                     PHPのアプリケーション処理
 database/migrations/     データベースの変更SQL（番号順に自動で適用）
 docs/                    要件・設計メモ
 planMD/                  機能ごとの実装計画書と、アプリ全体の開発ロードマップ
+tests/                   PHPUnit のテスト（ファイル名は「〜Test.php」）
+composer.json            Composer の設定（開発用の部品として PHPUnit を入れる）
+composer.lock            Composer で入れた部品の版の記録（ほかの PC でも同じ版を入れるため）
+phpunit.xml              PHPUnit の設定
 ```
 
 ## 現在の状態
@@ -62,9 +66,30 @@ PHPをインストールし、コマンドプロンプトまたはPowerShellか�
 
 拡張が見つからない場合は、実行中のPHPとバージョン・アーキテクチャなどが一致する配布物を使用してください。Webサーバー経由で実行する場合は、CLIとは別の `php.ini` が使われていないかも確認してください。
 
+## テストの準備と動かし方（Windows）
+
+テストには PHPUnit（PHP のテストを書いて動かすための道具）を使います。PHPUnit は Composer（PHP の部品を入れる道具）で入れます。PC ごとに一度だけ、次の準備をしてください。
+
+1. `php.ini` を開き、次の3行の先頭の `;` を外します（直す前に `php.ini` の写しを取っておくと、元に戻せます）。
+   - `extension=mbstring`（PHPUnit が使う）
+   - `extension=openssl`（Composer が `https` で部品をダウンロードするのに使う）
+   - `extension=zip`（Composer がダウンロードした部品を展開するのに使う）
+2. `php -m` を実行し、一覧に `mbstring`・`openssl`・`zip` があることを確認します。
+3. https://getcomposer.org/download/ から `Composer-Setup.exe` をダウンロードして実行します。「Install for me only」を選び、PHP の場所には `php.exe` を指定します。
+4. 新しく開いたターミナルで `composer --version` を実行し、Composer の版が出ることを確認します（インストールの前から開いていたターミナルや VS Code では、再起動するまで `composer` が見つからないことがあります）。
+5. プロジェクトのルートディレクトリで `composer install` を実行します。`composer.lock` に書かれた版の PHPUnit が `vendor/` に入ります（`vendor/` は Git に入れません）。
+
+テストは、プロジェクトのルートディレクトリで次のコマンドを実行すると、`tests/` の中のテストがすべて動きます。
+
+```powershell
+composer test
+```
+
+すべて通ると `OK (14 tests, 18 assertions)` のように表示されます。失敗したテストがあると `FAILURES!` と表示され、テストの名前と、期待した値（`Expected`）と実際の値（`Actual`）の違いが出ます。
+
 ## 今後の追加先
 
 - データベースの変更SQLは `database/migrations/`（`005_...sql` のように次の番号を付ける）
 - 機能ごとの実装計画書は `planMD/`（`008_...md` のように次の番号を付ける。`007` は作り直しの計画で使っている。`000a`〜`000c` は、Copilot で作っていたころの作業を Git の履歴と会話記録からあとで書き起こしたもの）。アプリ全体をどの順番で作るかは [planMD/app-development-roadmap.md](planMD/app-development-roadmap.md) にまとめている
-- テストは `tests/`
+- テストは `tests/`（PHPUnit。`〜Test.php` という名前のファイルに、`TestCase` を継承したクラスで書く）
 - 画面の動作を担うJavaScriptは `public/assets/js/`

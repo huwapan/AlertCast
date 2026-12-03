@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    PHPUnit の設定ファイル
+    ・bootstrap：テストの前に読み込むファイル（Composer が作る、部品を読み込むためのファイル）
+    ・cacheDirectory：PHPUnit が前回の結果などを置くフォルダー（Git には入れない）
+    ・failOnWarning / failOnRisky：警告や、何も確かめていないテストがあったら失敗にする（見落としを防ぐため）
+    ・testsuite：tests フォルダーの中の「〜Test.php」をテストとして動かす
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         cacheDirectory=".phpunit.cache"
+         colors="true"
+         failOnWarning="true"
+         failOnRisky="true">
+    <testsuites>
+        <testsuite name="AlertCast">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>
