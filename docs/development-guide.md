@@ -28,7 +28,7 @@
 | 将来はカレンダー（月）を直接操作して予定を管理する。機能を作るときは、カレンダーからはどう操作するかも考え、ルールは画面に依存しない `src/` の関数に置く | [app-vision.md](app-vision.md) |
 | 予定一覧（`show-table.php`）は見るためのページ。操作は編集ページ（`schedule-edit.html`）から各フォームへ移って行う。理想像（カレンダーで直接操作）とはぶつかるので、見直しのときに考え直す | 計画書 001・[app-vision.md](app-vision.md) |
 | 日時はすべて日本時間で、`YYYY-MM-DD HH:MM:SS` の形で保存する。作成日時・更新日時もプログラムから入れる（列の初期値は世界標準時なので使わない） | [ProjectMemo.md](ProjectMemo.md) |
-| 優先度は1以上の整数で、上限はない | [ProjectMemo.md](ProjectMemo.md) |
+| 優先度は1以上の整数で、上限はない。数字が大きいほど優先（大事） | [ProjectMemo.md](ProjectMemo.md) |
 | ストーリーマップの段は「親のカードの段 + 1、`^` で親と同じ段、`v` でもう1段下、ずれは子に引き継がれる」。迷ったら [storymap.png](storymap.png) を正とする | ロードマップ「段の読み方」 |
 | 変数名・関数名は英語、コードのコメントは日本語 | ― |
 | DB の形を変えるときは、`database/migrations/` に番号付きの SQL を足す（すでにあるファイルは書きかえない） | README |
