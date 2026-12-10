@@ -3,7 +3,7 @@
 - ストーリー：[docs/storymap.md](../docs/storymap.md) の「想起 > 予定を思い出す > … > ^ 長く放置されている予定を教える」
 - ロードマップ：[app-development-roadmap.md](app-development-roadmap.md) の2段目「1」
 - ブランチ：`feature/neglected-schedule`
-- 状態：完了（ブラウザでの確認済み）
+- 状態：完了（PR #7 で main にマージ済み）
 
 ## 背景
 - ウォーキングスケルトン（1段目）ができたので、ロードマップの順番どおり2段目に進む。最初は、今のホームと DB をそのまま使えるこの機能。
