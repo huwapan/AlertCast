@@ -40,6 +40,8 @@ database/migrations/     データベースの変更SQL（番号順に自動で�
 docs/                    要件・設計メモ
 planMD/                  機能ごとの実装計画書と、アプリ全体の開発ロードマップ
 tests/                   PHPUnit のテスト（ファイル名は「〜Test.php」）
+  scripts/               PHPUnit より前に書いた動作確認のスクリプト（1つずつ php で動かす。tests/scripts/README.md）
+CLAUDE.md                Claude Code がこのリポジトリで作業を始めるときに自動で読む指示書
 composer.json            Composer の設定（開発用の部品として PHPUnit を入れる）
 composer.lock            Composer で入れた部品の版の記録（ほかの PC でも同じ版を入れるため）
 phpunit.xml              PHPUnit の設定
