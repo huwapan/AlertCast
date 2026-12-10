@@ -28,7 +28,7 @@
 | 将来はカレンダー（月）を直接操作して予定を管理する。機能を作るときは、カレンダーからはどう操作するかも考え、ルールは画面に依存しない `src/` の関数に置く | [app-vision.md](app-vision.md) |
 | 予定一覧（`show-table.php`）は見るためのページ。操作は編集ページ（`schedule-edit.html`）から各フォームへ移って行う。理想像（カレンダーで直接操作）とはぶつかるので、見直しのときに考え直す | 計画書 001・[app-vision.md](app-vision.md) |
 | 日時はすべて日本時間で、`YYYY-MM-DD HH:MM:SS` の形で保存する。作成日時・更新日時もプログラムから入れる（列の初期値は世界標準時なので使わない） | [ProjectMemo.md](ProjectMemo.md) |
-| 優先度は1以上の整数で、上限はない | [ProjectMemo.md](ProjectMemo.md) |
+| 優先度は1以上の整数で、上限はない。数字が大きいほど優先（大事） | [ProjectMemo.md](ProjectMemo.md) |
 | ストーリーマップの段は「親のカードの段 + 1、`^` で親と同じ段、`v` でもう1段下、ずれは子に引き継がれる」。迷ったら [storymap.png](storymap.png) を正とする | ロードマップ「段の読み方」 |
 | 変数名・関数名は英語、コードのコメントは日本語 | ― |
 | DB の形を変えるときは、`database/migrations/` に番号付きの SQL を足す（すでにあるファイルは書きかえない） | README |
@@ -67,8 +67,10 @@
   - Claude Code の記憶（メモリー）は、その PC の中にしかない。学校の PC の Claude Code は、自宅の PC の記憶を知らない。
 - **決めたことは、このリポジトリの文書に書く**：ロードマップ・計画書・ProjectMemo・この文書は Git で共有されるので、どの PC・どの道具からでも読める。
 - **新しいセッションの始め方**：「README・ロードマップ・docs/development-guide.md を読んで、ロードマップの『今いるところ』から続けよう」のように頼む。
+- **勉強のノート（Obsidian の保管庫）は参照しない**：`docs/notes/AlertCastStudyNotes/` は、ユーザーが Obsidian で使う勉強のノートの保管庫。Claude は中身を読まず、検索の対象からも外して作業する。保管庫には Claudian（Obsidian の中で Claude を使うプラグイン）の設定や会話の記録も入るので、`.gitignore` で Git から外している（2026-12-10）。
 - **一時フォルダーのものは消える**：Claude Code が作業に使う一時フォルダー（scratchpad）は、PC の再起動や掃除で消えることがある。実際に、003 を当てる前の DB の写しは、2026-12-10 にはもう消えていた。残したいテストはリポジトリ（`tests/`）に、DB の写しは `database/` の中に置く。2b までの確認のスクリプトは、2026-12-10 に `tests/scripts/` へ移した。
 
 ## 変更履歴
 - 2026-12-10：作成。これまで、Claude のメモリー（自宅の PC だけにある）・各計画書・会話の中に散らばっていた、進め方と注意点を1つにまとめた。
 - 2026-12-10：一時フォルダーにあった確認のスクリプトを `tests/scripts/` に移した。リポジトリに `CLAUDE.md` を作り、Claude Code がこのガイドを最初に読むようにした。
+- 2026-12-10：`docs/notes/AlertCastStudyNotes/`（Obsidian の保管庫）を参照しないことと、`.gitignore` で Git から外したことを書いた。

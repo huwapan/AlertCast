@@ -24,7 +24,7 @@ php tests/scripts/test-update-schedule.php
 | `test-update-schedule.php` | 変更（004）：変更フォーム、変更の処理 | 要る | テスト予定を作って、最後に消す |
 | `test-neglected-home.php` | 長く放置（005）：期限超過と長く放置の分け方 | 要る | テスト予定を作って、最後に消す |
 | `test-reschedule-http.php` | 破棄・再登録（006）：再登録フォーム、再登録の処理 | 要る | テスト予定を作って、最後に消す |
-| `test-allow-overlap-http.php` | 「重ねる」の印（007）：登録・変更・再登録・予定一覧 | 要る | テスト予定を作って、最後に消す |
+| `test-allow-overlap-http.php` | 「重ねる」の印（007）：登録・変更・再登録・予定一覧。3つのフォームの優先度の欄に、数字の向きが書いてあるか（008） | 要る | テスト予定を作って、最後に消す |
 | `test-rebuild-form-http.php` | 作り直しのページ（007）：案の表、活動時間 | 要る | テスト予定を作って、最後に消す |
 | `test-rebuild-confirm-http.php` | 作り直しの確定（007）：指紋、二重送信、本物の予定が変わらないこと | 要る | テスト予定を作って、最後に消す。案に本物の予定が入っていたら、確定のテストはしないで止まる |
 | `test-schedule-input.php` | 入力チェック（004）。今は PHPUnit の `ScheduleInputTest.php` が同じことを確かめている | 要らない | 使わない |

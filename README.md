@@ -101,6 +101,6 @@ composer test
 ## 今後の追加先
 
 - データベースの変更SQLは `database/migrations/`（`006_...sql` のように次の番号を付ける）
-- 機能ごとの実装計画書は `planMD/`（`008_...md` のように次の番号を付ける。`007` は作り直しの計画で使っている。`000a`〜`000c` は、Copilot で作っていたころの作業を Git の履歴と会話記録からあとで書き起こしたもの）。アプリ全体をどの順番で作るかは [planMD/app-development-roadmap.md](planMD/app-development-roadmap.md) にまとめている
+- 機能ごとの実装計画書は `planMD/`（`009_...md` のように次の番号を付ける。`008` は優先度を入力の計画で使っている。`000a`〜`000c` は、Copilot で作っていたころの作業を Git の履歴と会話記録からあとで書き起こしたもの）。アプリ全体をどの順番で作るかは [planMD/app-development-roadmap.md](planMD/app-development-roadmap.md) にまとめている
 - テストは `tests/`（PHPUnit。`〜Test.php` という名前のファイルに、`TestCase` を継承したクラスで書く）
 - 画面の動作を担うJavaScriptは `public/assets/js/`

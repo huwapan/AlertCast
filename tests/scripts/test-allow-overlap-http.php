@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 // 「ほかの予定と重ねる」印を、画面（HTTP）を通して確かめる
+// あわせて、3つのフォーム（登録・変更・再登録）の優先度の欄に、数字の向きが書いてあるかも確かめる（008）
 // テスト用の予定だけを作って確かめ、最後にそれだけを消す
 require dirname(__DIR__, 2) . '/src/Data.php';
 
@@ -43,11 +44,17 @@ $findId = function (string $title) use ($db): int|false {
 $fetchMark = function (int $id) use ($db): int {
     return (int) $db->query('SELECT allow_overlap FROM schedules WHERE id = ' . $id)->fetchColumn();
 };
+// 優先度の欄の名前（<label for="priority">〜</label>）に「数字が大きいほど優先」があるか（008）
+// ページのほかの場所（コメントなど）に当たらないように、label の形ごと探す
+$hasPriorityDirection = function (string $html): bool {
+    return (bool) preg_match('#<label for="priority">[^<]*数字が大きいほど優先[^<]*</label>#u', $html);
+};
 
 try {
     // 登録：チェックあり・なし
     $edit = request('GET', 'schedule-edit.html');
     check(str_contains($edit['body'], 'name="allow_overlap"'), '登録フォームにチェックボックスがある');
+    check($hasPriorityDirection($edit['body']), '登録フォームの優先度の欄に、数字の向きが書いてある（008）');
     $r = request('POST', 'register-schedule.php', ['title' => $markedTitle, 'start_at' => '2027-03-10T10:00', 'end_at' => '2027-03-12T18:00', 'priority' => '2', 'allow_overlap' => '1']);
     check($r['status'] === 303, '印ありで登録できる（303）');
     $r = request('POST', 'register-schedule.php', ['title' => $plainTitle, 'start_at' => '2027-03-11T10:00', 'end_at' => '2027-03-11T11:00', 'priority' => '1']);
@@ -71,6 +78,7 @@ try {
     // 変更：フォームにチェックが入っている → 外して保存 → 付けて保存
     $form = request('GET', 'update-schedule-form.php?id=' . $markedId);
     check((bool) preg_match('/name="allow_overlap" type="checkbox" value="1" checked/', $form['body']), '変更フォームで、印ありの予定はチェックが入っている');
+    check($hasPriorityDirection($form['body']), '変更フォームの優先度の欄に、数字の向きが書いてある（008）');
     $form = request('GET', 'update-schedule-form.php?id=' . $plainId);
     check(!preg_match('/name="allow_overlap" type="checkbox" value="1" checked/', $form['body']), '変更フォームで、印なしの予定はチェックが入っていない');
     $r = request('POST', 'update-schedule.php', ['id' => (string) $markedId, 'title' => $markedTitle, 'start_at' => '2027-03-10T10:00', 'end_at' => '2027-03-12T18:00', 'priority' => '2']);
@@ -89,6 +97,7 @@ try {
     $createdIds[] = $overdueId;
     $form = request('GET', 'reschedule-schedule-form.php?id=' . $overdueId);
     check($form['status'] === 200 && (bool) preg_match('/name="allow_overlap" type="checkbox" value="1" checked/', $form['body']), '再登録フォームに、元の予定の印が入っている');
+    check($hasPriorityDirection($form['body']), '再登録フォームの優先度の欄に、数字の向きが書いてある（008）');
     $r = request('POST', 'reschedule-schedule.php', ['id' => (string) $overdueId, 'title' => $overdueTitle, 'start_at' => '2027-03-20T10:00', 'end_at' => '2027-03-20T11:00', 'priority' => '3', 'allow_overlap' => '1']);
     $s = $db->prepare('SELECT id, allow_overlap FROM schedules WHERE rescheduled_from_id = :id');
     $s->execute(['id' => $overdueId]);

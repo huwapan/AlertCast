@@ -76,8 +76,9 @@ if ($original === false) {
                     <label for="end_at">終了日時</label>
                     <input id="end_at" name="end_at" type="datetime-local" required>
                 </p>
+                <!--優先度は数字が大きいほど大事（一覧の並びと予定の作り直しもこの向きで動く）-->
                 <p>
-                    <label for="priority">優先度（1以上）</label>
+                    <label for="priority">優先度（1以上。数字が大きいほど優先）</label>
                     <input id="priority" name="priority" type="number" min="1" step="1" value="<?= (int) $original['priority'] ?>" required>
                 </p>
                 <!--「ほかの予定と重ねる」の印（元の予定に印があれば、最初からチェックしておく）-->
