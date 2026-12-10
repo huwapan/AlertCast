@@ -80,7 +80,7 @@ function planScheduleRebuild(array $schedules, DateTimeImmutable $now, int $acti
         $futureItems[] = $item;
     }
 
-    //優先度の高い順に並べる。同じ優先度なら開始が早い順、それも同じなら ID の小さい順（登録が早い順）
+    //優先度の高い順（数字が大きいほど高い）に並べる。同じ優先度なら開始が早い順、それも同じなら ID の小さい順（登録が早い順）
     //配列どうしを <=> で比べると、1つ目の値から順に比べてくれる
     usort(
         $futureItems,
