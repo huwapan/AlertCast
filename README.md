@@ -3,6 +3,7 @@
 個人向けのスケジュール管理アプリです。
 機能要件は [docs/ProjectMemo.md](docs/ProjectMemo.md) を参照してください。
 完成したときにどう操作して使うか（理想像）は [docs/app-vision.md](docs/app-vision.md) にまとめています。
+開発の進め方と注意点（作業の流れ、テストのやり方、つまずきやすい点）は [docs/development-guide.md](docs/development-guide.md) にまとめています。新しく作業を始めるときは、この README のあとに [ロードマップ](planMD/app-development-roadmap.md) と合わせて読んでください。
 
 ## ディレクトリ構成
 ```text
@@ -58,9 +59,13 @@ phpunit.xml              PHPUnit の設定
 php -S 127.0.0.1:8000 -t public
 ```
 
+サーバーを動かしている間、そのターミナルはほかのコマンドを受け付けません（正常な状態です）。止めるときは `Ctrl + C` を押します。サーバーを動かしたままほかのコマンドを使うときは、別のターミナルを開いてください（VS Code ではターミナルの分割ボタンや `Ctrl + Shift + 5`）。
+
+データベース（`database/alertcast.sqlite`）は Git に入れていません。そのため、PC ごとに別のデータベースになり、ほかの PC で登録した予定は出てきません。
+
 ## 実行環境の準備（Windows）
 
-PHPをインストールし、コマンドプロンプトまたはPowerShellから `php` コマンドを実行できるようにしてください。PHPの設定ファイルとSQLite拡張は次の手順で確認できます。
+PHP 8.4.1 以上をインストールし、コマンドプロンプトまたはPowerShellから `php` コマンドを実行できるようにしてください（テストに使う PHPUnit 13 が PHP 8.4.1 以上を必要とするためです。開発に使っている PC は PHP 8.5.12）。PHPの設定ファイルとSQLite拡張は次の手順で確認できます。
 
 1. `php --ini` を実行し、`Loaded Configuration File` に表示された `php.ini` を開きます。
 2. `extension_dir` がPHPの `ext` フォルダーを指していることを確認します。
@@ -89,7 +94,7 @@ PHPをインストールし、コマンドプロンプトまたはPowerShellか�
 composer test
 ```
 
-すべて通ると `OK (14 tests, 18 assertions)` のように表示されます。失敗したテストがあると `FAILURES!` と表示され、テストの名前と、期待した値（`Expected`）と実際の値（`Actual`）の違いが出ます。
+すべて通ると `OK (57 tests, 89 assertions)` のように表示されます（数はテストを足すと増えます）。失敗したテストがあると `FAILURES!` と表示され、テストの名前と、期待した値（`Expected`）と実際の値（`Actual`）の違いが出ます。
 
 ## 今後の追加先
 
