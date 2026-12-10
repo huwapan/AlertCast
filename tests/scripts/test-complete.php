@@ -107,7 +107,14 @@ $expectedCount = (int) $db->query(
     . "' AND completed_at IS NULL AND deleted_at IS NULL AND rescheduled_at IS NULL"
 )->fetchColumn();
 check("完了ボタンの数がDBの「終わった未完了の予定」の数と同じ（{$expectedCount}件）", substr_count($home, 'action="complete-schedule.php"') === $expectedCount);
-check('削除済みの予定は通知に出ない', preg_match('/四限目|電車|風呂掃除|玄関の掃除/u', $home) === 0);
+//削除済みの予定を DB から1件取り出して、そのタイトルが通知に出ないことを確かめる
+//（本物の予定のタイトルをこのファイルに書き込まないため。削除済みの予定がなければ飛ばす）
+$deletedTitle = $deletedId > 0 ? (string) $db->query("SELECT title FROM schedules WHERE id = {$deletedId}")->fetchColumn() : '';
+if ($deletedTitle === '') {
+    echo "  （削除済みの予定がないので、この確認は飛ばす）\n";
+} else {
+    check('削除済みの予定は通知に出ない', !str_contains(noticeSection($home), htmlspecialchars($deletedTitle, ENT_QUOTES, 'UTF-8')));
+}
 check('完了ボタンに過去の予定のIDが入っている', str_contains($home, 'name="id" value="' . $pastId . '"'));
 
 // 3. 予定一覧の状態列（完了前）
