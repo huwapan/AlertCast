@@ -67,8 +67,10 @@
   - Claude Code の記憶（メモリー）は、その PC の中にしかない。学校の PC の Claude Code は、自宅の PC の記憶を知らない。
 - **決めたことは、このリポジトリの文書に書く**：ロードマップ・計画書・ProjectMemo・この文書は Git で共有されるので、どの PC・どの道具からでも読める。
 - **新しいセッションの始め方**：「README・ロードマップ・docs/development-guide.md を読んで、ロードマップの『今いるところ』から続けよう」のように頼む。
+- **勉強のノート（Obsidian の保管庫）は参照しない**：`docs/notes/AlertCastStudyNotes/` は、ユーザーが Obsidian で使う勉強のノートの保管庫。Claude は中身を読まず、検索の対象からも外して作業する。保管庫には Claudian（Obsidian の中で Claude を使うプラグイン）の設定や会話の記録も入るので、`.gitignore` で Git から外している（2026-12-10）。
 - **一時フォルダーのものは消える**：Claude Code が作業に使う一時フォルダー（scratchpad）は、PC の再起動や掃除で消えることがある。実際に、003 を当てる前の DB の写しは、2026-12-10 にはもう消えていた。残したいテストはリポジトリ（`tests/`）に、DB の写しは `database/` の中に置く。2b までの確認のスクリプトは、2026-12-10 に `tests/scripts/` へ移した。
 
 ## 変更履歴
 - 2026-12-10：作成。これまで、Claude のメモリー（自宅の PC だけにある）・各計画書・会話の中に散らばっていた、進め方と注意点を1つにまとめた。
 - 2026-12-10：一時フォルダーにあった確認のスクリプトを `tests/scripts/` に移した。リポジトリに `CLAUDE.md` を作り、Claude Code がこのガイドを最初に読むようにした。
+- 2026-12-10：`docs/notes/AlertCastStudyNotes/`（Obsidian の保管庫）を参照しないことと、`.gitignore` で Git から外したことを書いた。

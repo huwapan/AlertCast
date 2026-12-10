@@ -4,3 +4,9 @@
 *.log
 /database/*.sqlite
 /.phpunit.cache/
+
+# Obsidian の保管庫（勉強のノート。Claudian の設定や会話の記録も入るので Git に入れない）
+/docs/notes/AlertCastStudyNotes/
+# 保管庫をほかの場所に作っても、Claudian の会話の記録と Obsidian の設定が入らないようにする
+.claudian/
+.obsidian/
